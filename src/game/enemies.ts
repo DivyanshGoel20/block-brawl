@@ -60,7 +60,7 @@ export class Horde {
     e.sc = e.boss ? (type === 'account' ? 1.3 : 1 + Math.min(0.35, 0.1 * Math.log10(1 + v))) : (o.mini ? 0.55 : Math.min(1.9, 1 + 0.17 * Math.log10(1 + v * 10)));
     e.mini = !!o.mini;
     e.maxHp = e.hp = def.hp * vf * g.diff * (o.hpMul ?? 1) * (o.mini ? 0.3 : 1);
-    e.r = def.r * e.sc; e.dmg = def.dmg * (0.55 + 0.2 * g.diff) * (o.mini ? 0.6 : 1) * (e.elite ? 1.25 : 1);
+    e.r = def.r * e.sc; e.dmg = def.dmg * (0.4 + 0.22 * g.diff) * (o.mini ? 0.6 : 1) * (e.elite ? 1.25 : 1);
     e.xp = Math.round(def.xp * (e.elite ? 3 : 1) * (o.mini ? 0.4 : 1)) || 1;
     const lim = ARENA_R - 1.5 - e.r, d = Math.hypot(x, z); if (d > lim) { x *= lim / d; z *= lim / d; }
     e.x = x; e.z = z; e.face = Math.atan2(g.player.x - x, g.player.z - z); e.cd = 0.6 + Math.random() * 1.6;
@@ -119,7 +119,7 @@ export class Horde {
       e.t += dt; e.flash = Math.max(0, e.flash - dt * 7);
       if (e.st === -1) { if (e.t >= 0.5) { e.st = 0; e.t = 0; } alive++; continue; }
       if (e.st === 0) { if (e.t >= 0.4) { e.st = 1; e.t = 0; } alive++; continue; }
-      if (e.st === 9) { if (e.t >= 0.18) { g.fx.stains.stamp(e.x, e.z, e.r * 2.6, e.r * 2.6, Math.random() * 6, P.sumi, 0.5, DK.splat); list[i] = list[list.length - 1]; list.pop(); } continue; }
+      if (e.st === 9) { if (e.t >= 0.18) { g.fx.stains.stamp(e.x, e.z, e.r * 2.3, e.r * 2.3, Math.random() * 6, P.sumiSoft, 0.26, DK.splat); list[i] = list[list.length - 1]; list.pop(); } continue; }
       alive++;
       e.x += e.kx * dt; e.z += e.kz * dt; const kd = Math.exp(-dt * 9); e.kx *= kd; e.kz *= kd;
       e.cd -= dt; e.touch -= dt;
@@ -150,7 +150,7 @@ export class Horde {
           if (want) this.go(e, nx * want, nz * want, sp, dt); else this.go(e, -nz * (e.ph > 3.14 ? 1 : -1), nx * (e.ph > 3.14 ? 1 : -1), sp * 0.5, dt);
           e.face = lerpA(e.face, Math.atan2(nx, nz), dt * 10);
           if (d < 14 && e.cd <= 0) { e.st = 2; e.t = 0; }
-        } else if (e.st === 2) { e.face = Math.atan2(nx, nz); if (e.t > 0.45) { g.shoot(0, e.x + nx * 0.6, e.z + nz * 0.6, nx * 10, nz * 10, e.dmg); g.audio.play('coin', 0.25); e.st = 4; e.t = 0; e.cd = 2.2 + Math.random() * 1.4; } }
+        } else if (e.st === 2) { e.face = Math.atan2(nx, nz); if (e.t > 0.45) { g.shoot(0, e.x + nx * 0.6, e.z + nz * 0.6, nx * 10, nz * 10, e.dmg); g.audio.play('coin', 0.25); e.st = 4; e.t = 0; e.cd = 3.2 + Math.random() * 2.2; } }
         else if (e.t > 0.3) e.st = 1;
         break;
       }

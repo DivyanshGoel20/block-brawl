@@ -87,7 +87,7 @@ interface Bolt { mesh: THREE.Mesh; back: THREE.Mesh; t: number; }
 
 export class Fx {
   group = new THREE.Group();
-  stains = new Decals(900, 1, 0.03); marks = new Decals(400, 2, 0.07); shadows = new Decals(400, 3, 0.11);
+  stains = new Decals(520, 1, 0.03); marks = new Decals(400, 2, 0.07); shadows = new Decals(400, 3, 0.11);
   private blobs: Blob[] = []; private blobBatches: Batch[] = [];
   private txts: Txt[] = []; private arcs: Arc[] = []; rings: RingFx[] = []; private bolts: Bolt[] = [];
   hp: THREE.InstancedMesh; hpData: THREE.InstancedBufferAttribute; hpN = 0;
@@ -170,17 +170,17 @@ export class Fx {
     s.t = 0; s.dur = dur; s.mesh.visible = true;
   }
   ring(x: number, z: number, r0: number, r1: number, dur: number, color: number = P.sumi, w = 0.14) { this.rings.push({ x, z, r0, r1, t: 0, dur, color, w }); }
-  bolt(x: number, z: number, height = 26) {
+  bolt(x: number, z: number, height = 15) {
     const b = this.bolts.find(q => !q.mesh.visible) ?? this.bolts[0];
     const fill = (m: THREE.Mesh, w: number) => {
       const pos = m.geometry.getAttribute('position') as THREE.BufferAttribute; let ox = (Math.random() - 0.5) * 6;
-      const pts: number[] = []; for (let k = 0; k < 14; k++) { const f = k / 13; pts.push(k === 13 ? 0 : ox * (1 - f) + (k % 2 ? 1 : -1) * (0.5 + Math.random() * 1.1) * (1 - f * 0.5)); }
+      const pts: number[] = []; for (let k = 0; k < 14; k++) { const f = k / 13; pts.push(k === 13 ? 0 : ox * (1 - f) * 0.5 + (k % 2 ? 1 : -1) * (0.3 + Math.random() * 0.6) * (1 - f * 0.5)); }
       (m as any).__pts = pts;
       for (let k = 0; k < 14; k++) { const f = k / 13, y = height * (1 - f), wx = w * (0.4 + (1 - f) * 0.8); pos.setXYZ(k * 2, pts[k] - wx, y, 0); pos.setXYZ(k * 2 + 1, pts[k] + wx, y, 0); }
       pos.needsUpdate = true;
     };
-    fill(b.mesh, 0.22);
-    { const pos = b.back.geometry.getAttribute('position') as THREE.BufferAttribute, pts = (b.mesh as any).__pts as number[]; for (let k = 0; k < 14; k++) { const f = k / 13, y = height * (1 - f), wx = 0.5 * (0.4 + (1 - f) * 0.8); pos.setXYZ(k * 2, pts[k] - wx, y, -0.05); pos.setXYZ(k * 2 + 1, pts[k] + wx, y, -0.05); } pos.needsUpdate = true; }
+    fill(b.mesh, 0.13);
+    { const pos = b.back.geometry.getAttribute('position') as THREE.BufferAttribute, pts = (b.mesh as any).__pts as number[]; for (let k = 0; k < 14; k++) { const f = k / 13, y = height * (1 - f), wx = 0.3 * (0.4 + (1 - f) * 0.8); pos.setXYZ(k * 2, pts[k] - wx, y, -0.05); pos.setXYZ(k * 2 + 1, pts[k] + wx, y, -0.05); } pos.needsUpdate = true; }
     for (const m of [b.mesh, b.back]) { m.position.set(x, 0, z); m.visible = true; }
     b.t = 0.22;
   }
@@ -197,7 +197,7 @@ export class Fx {
     for (let i = this.blobs.length - 1; i >= 0; i--) {
       const b = this.blobs[i];
       b.vy -= 26 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.life -= dt;
-      if (b.y < 0.05 || b.life <= 0) { if (b.splat) this.stains.stamp(b.x, b.z, b.s * 3.2, b.s * 3.2, Math.random() * 6, BLOB_COLORS[b.c], 0.8, DK.splat); this.blobs[i] = this.blobs[this.blobs.length - 1]; this.blobs.pop(); continue; }
+      if (b.y < 0.05 || b.life <= 0) { if (b.splat) this.stains.stamp(b.x, b.z, b.s * 2.8, b.s * 2.8, Math.random() * 6, BLOB_COLORS[b.c], 0.55, DK.splat); this.blobs[i] = this.blobs[this.blobs.length - 1]; this.blobs.pop(); continue; }
       const st = 1 + Math.min(1.2, Math.abs(b.vy) * 0.05);
       this.blobBatches[b.c].push(trs(b.x, b.y, b.z, 0, 0, 0, b.s / Math.sqrt(st), b.s * st, b.s / Math.sqrt(st)));
     }

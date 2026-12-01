@@ -134,7 +134,7 @@ export class Game {
   }
   hurt(dmg: number, fx: number, fz: number): boolean {
     const p = this.player; if (p.invuln || p.dead || this.state !== 'playing') return false;
-    p.hp -= dmg; p.inv = 0.6; p.flash = 1; this.hurtPulse = 1; this.stage.addShake(0.4); this.audio.play('hurt'); this.hitstop(0.05);
+    p.hp -= dmg; p.inv = 0.8; p.flash = 1; this.hurtPulse = 1; this.stage.addShake(0.4); this.audio.play('hurt'); this.hitstop(0.05);
     const dx = p.x - fx, dz = p.z - fz, d = Math.hypot(dx, dz) || 1; p.vx += dx / d * 9; p.vz += dz / d * 9;
     this.fx.burst(p.x, 1.2, p.z, 6, 2, 5, 0.12); this.fx.text('-' + Math.round(dmg), p.x, 3, p.z, { color: P.vermilion, size: 1.2 });
     if (p.hp <= 0) { p.hp = 0; p.dead = true; this.state = 'dead'; this.ui.state(this.state); this.audio.play('gong'); this.audio.musicOn = false; this.fx.burst(p.x, 1, p.z, 30, 0, 9, 0.2); setTimeout(() => this.ui.over(false), 1500); }
@@ -143,7 +143,7 @@ export class Game {
   shoot(kind: number, x: number, z: number, vx: number, vz: number, dmg: number) { if (this.shots.length < 400) this.shots.push({ kind, x, z, vx, vz, life: 5, dmg }); }
   slam(x: number, z: number, r: number, dmg: number, color: number) {
     const p = this.player; if (Math.hypot(p.x - x, p.z - z) < r + p.r * 0.5) this.hurt(dmg, x, z);
-    this.fx.ring(x, z, r * 0.4, r * 1.25, 0.35, color, 0.4); this.fx.splat(x, z, r * 1.5, color, 0.6); this.fx.burst(x, 0.3, z, 10, 0, 8, 0.16); this.stage.addShake(0.3);
+    this.fx.ring(x, z, r * 0.4, r * 1.25, 0.35, color, 0.4); this.fx.splat(x, z, r * 1.4, color, 0.35); this.fx.burst(x, 0.3, z, 10, 0, 8, 0.16); this.stage.addShake(0.3);
   }
   zone(x: number, z: number, r: number, dur: number) { this.zones.push({ x, z, r, t: 0, dur, seed: Math.random() * 50 }); }
   shock(x: number, z: number, r0: number, r1: number, sp: number, dmg: number) { this.shocks.push({ x, z, r: r0, r1, sp, dmg, hit: false }); }
@@ -154,7 +154,7 @@ export class Game {
     this.audio.play('kill', e.boss ? 1.4 : 0.6);
     const n = e.boss ? 14 : e.elite ? 4 : 1;
     for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = n > 1 ? 3 + Math.random() * 5 : 1.5; this.pickups.push({ kind: 0, x: e.x, z: e.z, y: 0.8, vy: 6 + Math.random() * 3, vx: Math.cos(a) * s, vz: Math.sin(a) * s, v: Math.max(1, Math.round(e.xp / n)), t: 0 }); }
-    if (e.boss || Math.random() < 0.022) this.pickups.push({ kind: 1, x: e.x, z: e.z, y: 0.8, vy: 7, vx: (Math.random() - 0.5) * 3, vz: (Math.random() - 0.5) * 3, v: 0, t: 0 });
+    if (e.boss || Math.random() < 0.035) this.pickups.push({ kind: 1, x: e.x, z: e.z, y: 0.8, vy: 7, vx: (Math.random() - 0.5) * 3, vz: (Math.random() - 0.5) * 3, v: 0, t: 0 });
     if (!e.mini) {
       const t = e.tx, v = t.valueEth > 0 ? ` <b>${fmtEth(t.valueEth)} ETH</b>` : '';
       if (e.boss || e.elite || st.kills % 3 === 0) this.ui.feed(`<i>${e.def.name}</i> ${e.type === 'account' ? 'The Account' : KIND_LABEL[t.kind]}${v} <u>${short(t.from)} → ${t.toName ?? short(t.to)}</u>`);
@@ -193,7 +193,7 @@ export class Game {
     pick.sort(() => Math.random() - 0.5);
     this.prev = this.state === 'levelup' ? this.prev : this.state; this.state = 'levelup'; this.ui.state(this.state); this.audio.play('level');
     const cards = pick.map(u => ({ u, lvl: (this.levels[u.id] ?? 0) + 1 }));
-    const done = (i: number) => { const c = cards[i]; this.levels[c.u.id] = c.lvl; c.u.apply(this, c.lvl); this.pending--; this.audio.play('pick'); this.state = this.prev; this.ui.state(this.state); this.player.inv = Math.max(this.player.inv, 0.8); };
+    const done = (i: number) => { const c = cards[i]; this.levels[c.u.id] = c.lvl; c.u.apply(this, c.lvl); this.pending--; this.audio.play('pick'); this.player.hp = Math.min(this.player.maxHp, this.player.hp + 6); this.state = this.prev; this.ui.state(this.state); this.player.inv = Math.max(this.player.inv, 0.8); };
     this.ui.cards(cards, done);
     if (this.bot) setTimeout(() => { if (this.state === 'levelup') { done(0); this.ui.cards([], () => { }); } }, 30);
   }
@@ -284,7 +284,7 @@ export class Game {
         const c = list.filter(e => e.active && Math.hypot(e.x - p.x, e.z - p.z) < 16);
         if (c.length) {
           this.wT.thunder = 3.2 * p.cdMul; this.audio.play('thunder', 0.7); this.stage.addShake(0.25);
-          for (let i = 0; i < w.thunder; i++) { const t = c[Math.floor(Math.random() * c.length)], r = 2 + 0.25 * w.thunder; this.fx.bolt(t.x, t.z); this.fx.ring(t.x, t.z, 0.3, r, 0.3, P.gold, 0.35); this.fx.splat(t.x, t.z, r * 0.9, P.sumi, 0.5); for (const e of list) if (e.active && Math.hypot(e.x - t.x, e.z - t.z) < r + e.r) this.strike(e, 38 * p.dmgMul, 5); }
+          for (let i = 0; i < w.thunder; i++) { const t = c[Math.floor(Math.random() * c.length)], r = 2 + 0.25 * w.thunder; this.fx.bolt(t.x, t.z); this.fx.ring(t.x, t.z, 0.3, r, 0.3, P.gold, 0.35); this.fx.splat(t.x, t.z, r * 0.8, P.sumiSoft, 0.3); for (const e of list) if (e.active && Math.hypot(e.x - t.x, e.z - t.z) < r + e.r) this.strike(e, 38 * p.dmgMul, 5); }
         }
       }
     }
