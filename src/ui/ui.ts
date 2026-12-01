@@ -24,7 +24,7 @@ export class UI implements UIHooks {
         <div class="mode paper"><h2 class="h"><b>弐</b>Hunt a wallet</h2><p>Name anyone. Their real transactions rise against you — then the wallet itself.</p>
           <div class="row"><input id="who" placeholder="vitalik.eth or 0x…" spellcheck="false" autocomplete="off" /><button class="btn" id="hunt">Hunt</button></div>
           <div class="row"><span class="chip" data-who="vitalik.eth">vitalik.eth</span><span class="chip" data-who="nick.eth">nick.eth</span><span class="chip" data-who="dwr.eth">dwr.eth</span>
-            <span class="seg" style="margin-left:auto"><button class="btn on" data-wc="ethereum">ETH</button><button class="btn alt" data-wc="base">Base</button></span></div>
+            <span style="margin-left:auto;font-size:12px;opacity:.7">Ethereum history</span></div>
           <div id="err"></div></div>
         <div class="mode paper"><h2 class="h"><b>参</b>Pick a block</h2><p>Any block in history. Start there and fight forward.</p>
           <div class="row"><input id="num" placeholder="block number" inputmode="numeric" autocomplete="off" /><button class="btn" id="fight">Fight</button></div>

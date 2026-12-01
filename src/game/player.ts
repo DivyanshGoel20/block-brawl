@@ -14,7 +14,7 @@ export class Player {
   dmgMul = 1; reach = 1; cdMul = 1; crit = 0.05; regen = 0; magnet = 1; xpMul = 1; echo = 0; waveLvl = 1; drumLvl = 1; dashMax = 1; dashRate = 1; dashDmg = 0.8;
   atkT = -1; atkDur = 0.26; combo = 0; comboT = 0; atkCd = 0; atkHit = false; atkDir = 0; echoT = -1; echoCombo = 0;
   dashT = 0; dashX = 0; dashZ = 1; dashN = 1; dashRe = 0; inv = 0; waveCd = 0; drumCd = 0; ult = 0; slowT = 0; squash = 0; dead = false; deadT = 0;
-  vx = 0; vz = 0; runPh = 0; moving = 0; flash = 0; spin = 0;
+  atkBuf = 0; vx = 0; vz = 0; runPh = 0; moving = 0; flash = 0; spin = 0;
   rig = M.ronin(); scarf: THREE.Mesh; scarfLine: THREE.Mesh; private sp: THREE.Vector3[] = [];
   constructor(public g: Game) {
     const mk = (c: number) => { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9 * 2 * 3), 3)); const idx: number[] = []; for (let k = 0; k < 8; k++) idx.push(k * 2, k * 2 + 1, k * 2 + 2, k * 2 + 1, k * 2 + 3, k * 2 + 2); geo.setIndex(idx); const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); m.frustumCulled = false; return m; };
@@ -36,7 +36,7 @@ export class Player {
       const k = inp.keys;
       mx = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0);
       mz = (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) - (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0);
-      atk = inp.lmb; dash = inp.pressed.has('Space') || inp.pressed.has('ShiftLeft'); wave = inp.rmbHit || inp.pressed.has('KeyE'); drum = inp.pressed.has('KeyQ'); ult = inp.pressed.has('KeyR') || inp.pressed.has('KeyF');
+      if (inp.lmbHit) this.atkBuf = 0.3; atk = inp.lmb || this.atkBuf > 0; dash = inp.pressed.has('Space') || inp.pressed.has('ShiftLeft'); wave = inp.rmbHit || inp.pressed.has('KeyE'); drum = inp.pressed.has('KeyQ'); ult = inp.pressed.has('KeyR') || inp.pressed.has('KeyF');
       const w = inp.aim(g.stage.camera); ax = w.x; az = w.z;
     }
     const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
@@ -64,8 +64,9 @@ export class Player {
     this.moving = Math.hypot(this.vx, this.vz) / this.speed;
     const lim = ARENA_R - 1.2, d = Math.hypot(this.x, this.z); if (d > lim) { this.x *= lim / d; this.z *= lim / d; }
 
-    // katana: two sweeps then a full spin
-    if (atk && this.atkT < 0 && this.atkCd <= 0) this.startSlash(this.combo, false);
+    // katana: two sweeps then a full spin (a click during a swing is remembered for the next one)
+    this.atkBuf -= dt;
+    if (atk && this.atkT < 0 && this.atkCd <= 0) { this.startSlash(this.combo, false); this.atkBuf = 0; }
     if (this.echoT > 0) { this.echoT -= dt; if (this.echoT <= 0) this.doSlashHit(this.echoCombo, 0.6, true); }
     if (this.atkT >= 0) {
       this.atkT += dt;
