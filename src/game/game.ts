@@ -93,7 +93,7 @@ export class Game {
   }
   private applyWave() {
     const w = this.pendingWave!; this.pendingWave = null; this.block = w;
-    this.env.paintPage({ chain: w.chain, number: w.number, hashes: w.txs.map(t => t.hash), title: this.mode.type === 'wallet' ? w.title : undefined });
+    this.env.paintPage({ chain: w.chain, number: w.number, hashes: (w.final && this.mode.type === 'wallet' ? this.mode.account.txs : w.txs).map(t => t.hash), title: this.mode.type === 'wallet' ? w.title : undefined });
     this.fx.clearStains(); this.zones.length = 0;
     this.queue = w.txs.slice(); this.waveTotal = w.txs.length;
     const n = w.txs.length, D = Math.max(3, Math.min(48, n * 0.22));
@@ -180,7 +180,7 @@ export class Game {
   }
   private gainXp(v: number) {
     this.xp += v * this.player.xpMul;
-    while (this.xp >= this.xpNeed) { this.xp -= this.xpNeed; this.level++; this.xpNeed = Math.round(8 + this.level * 5 + Math.pow(this.level, 1.6)); this.pending++; }
+    while (this.xp >= this.xpNeed) { this.xp -= this.xpNeed; this.level++; this.xpNeed = Math.round(6 + this.level * 3.2 + Math.pow(this.level, 1.55)); this.pending++; }
   }
   private openCards() {
     const pool = UPGRADES.filter(u => (this.levels[u.id] ?? 0) < u.max);
@@ -218,7 +218,7 @@ export class Game {
     // the block swings down, prints, and lifts
     if (this.stampT >= 0) {
       this.stampT += rd; const t = this.stampT;
-      if (this.pendingWave) { const k = Math.min(1, t / 0.5); this.env.setSlab(1 - k * k * k, true); if (k >= 1) this.applyWave(); }
+      if (this.pendingWave) { const k = Math.min(1, t / 0.5); this.env.setSlab(1 - k * k * k, true); if (k >= 1 && this.state !== 'levelup' && this.state !== 'paused') { if (this.player.dead) { this.pendingWave = null; } else this.applyWave(); } }
       else { const k = Math.min(1, Math.max(0, (t - 0.75) / 0.7)); this.env.setSlab(1 - Math.pow(1 - k, 2.2), k < 1); if (k >= 1) this.stampT = -1; }
     }
     if (this.state === 'menu' || this.state === 'loading') { p.pose(performance.now() / 1000, rd); return; }
@@ -245,9 +245,10 @@ export class Game {
     }
     if (this.state === 'cleared') {
       this.clearT += dt;
-      if (this.clearT > 2.3 && !this.pending && !this.awaiting && this.next) {
-        this.awaiting = true; const id = this.runId; let slow = setTimeout(() => this.ui.loading('Waiting for the next block to be mined…'), 900);
-        this.next.then(w => { clearTimeout(slow); if (id !== this.runId) return; this.awaiting = false; this.ui.loading(null); this.beginWave(w); });
+      if (this.clearT > 2.3 && !this.pending && !this.awaiting && this.next && !this.pendingWave) {
+        this.awaiting = true; const id = this.runId, nx = this.next; this.next = null;
+        const slow = setTimeout(() => { if (id === this.runId && this.awaiting) this.ui.loading('Waiting for the next block to be mined…'); }, 900);
+        nx.then(w => { clearTimeout(slow); if (id !== this.runId) return; this.awaiting = false; this.ui.loading(null); if (this.state === 'cleared' || this.state === 'levelup' || this.state === 'paused') this.beginWave(w); });
       }
     }
     if (this.pending > 0 && (this.state === 'playing' || this.state === 'cleared') && this.ultT <= 0) this.openCards();

@@ -6,6 +6,7 @@ import { Game } from './game/game';
 import { UI } from './ui/ui';
 import { inkMesh } from './render/print';
 import * as M from './render/models';
+import { fetchAccount } from './chain/chain';
 
 const q = new URLSearchParams(location.search);
 const game = new Game(document.getElementById('c') as HTMLCanvasElement);
@@ -33,6 +34,10 @@ if (q.has('gallery')) {
   game.frame = () => { game.player.pose(0, 0); game.env.update(performance.now() / 1000); game.stage.render(performance.now() / 1000); };
 }
 if (q.has('mock')) { game.bot = q.has('auto'); game.start({ type: 'mock', count: +(q.get('mock') || 120) }); }
+// shareable deep links: ?hunt=vitalik.eth  ·  ?block=15537394  (add &chain=base for Base)
+const chain = q.get('chain') === 'base' ? 'base' as const : 'ethereum' as const;
+if (q.has('hunt')) { game.bot = q.has('auto'); ui.loading(`Tracking ${q.get('hunt')}…`); fetchAccount(chain, q.get('hunt')!).then(account => game.start({ type: 'wallet', chain, account }), e => { ui.loading(null); ui.toast((e as Error).message); }); }
+if (q.has('block')) { game.bot = q.has('auto'); game.start({ type: 'block', chain, number: +q.get('block')! }); }
 if (q.has('live')) { game.bot = q.has('auto'); game.start({ type: 'live', chain: q.get('live') === 'base' ? 'base' : 'ethereum' }); }
 
 let last = performance.now();
