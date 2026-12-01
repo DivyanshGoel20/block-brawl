@@ -5,7 +5,7 @@ import { P } from '../palette';
 export class Stage {
   renderer: THREE.WebGLRenderer; scene = new THREE.Scene(); camera: THREE.PerspectiveCamera; printer: Printer;
   shake = 0; private shakeV = new THREE.Vector3();
-  target = new THREE.Vector3(); camPos = new THREE.Vector3(0, 30, 26); zoom = 1;
+  target = new THREE.Vector3(); camPos = new THREE.Vector3(0, 35, 29); zoom = 1;
   w = 1; h = 1;
   constructor(canvas: HTMLCanvasElement) {
     THREE.ColorManagement.enabled = false;

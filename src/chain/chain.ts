@@ -157,7 +157,7 @@ export function mockBlock(num: number, count: number, chain: ChainId = 'ethereum
   const tot = kinds.reduce((a, k) => a + k[1], 0);
   const txs: Tx[] = Array.from({ length: count }, (_, i) => {
     let x = r() * tot, kind: Kind = 'transfer'; for (const [k, w] of kinds) { if ((x -= w) < 0) { kind = k; break; } }
-    const v = kind === 'transfer' || r() < 0.2 ? Math.pow(10, r() * 5 - 3.2) * (r() < 0.04 ? 30 : 1) : 0;
+    const v = kind === 'transfer' || r() < 0.2 ? Math.pow(10, r() * 3.6 - 3.4) * (r() < 0.03 ? 60 : 1) : 0;
     return { hash: hex(64), from: hex(40), to: kind === 'deploy' ? null : hex(40), valueEth: v, gas: Math.round(21000 * Math.pow(10, r() * 1.6)), kind, label: KIND_LABEL[kind], index: i, message: kind === 'transfer' && r() < 0.05 ? 'gm ser, wen airdrop?' : undefined };
   });
   return { chain, number: num, hash: hex(64), timestamp: Math.floor(Date.now() / 1000), txs, builder: 'offline practice block', gasUsed: 18e6, baseFeeGwei: 0.15, mock: true };

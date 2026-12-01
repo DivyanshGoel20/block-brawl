@@ -57,7 +57,7 @@ export const koi = () => [koiGeo(P.white, P.white, P.vermilion, P.white), koiGeo
 /** Hanko — an approval. A jade seal that stamps you. */
 export function hanko() {
   const b = new Builder();
-  b.add(lathe([[0, 1.5], [0.2, 1.48], [0.3, 1.36], [0.22, 1.2], [0.3, 1.05], [0.44, 0.95], [0.46, 0.25], [0.52, 0.2]], 10), P.green, { grad: P.greenPale });
+  b.add(lathe([[0.52, 0.2], [0.46, 0.25], [0.44, 0.95], [0.3, 1.05], [0.22, 1.2], [0.3, 1.36], [0.2, 1.48], [0, 1.5]], 10), P.green, { grad: P.greenPale });
   b.add(cyl(0.54, 0.54, 0.2, 10), P.beni, { p: [0, 0.1, 0] });
   b.add(torus(0.45, 0.04, PI * 2, 5, 12), P.gold, { p: [0, 0.96, 0], r: [PI / 2, 0, 0] });
   eye(b, 0.17, 0.68, 0.43, 0.1, P.white, 0.5);
@@ -201,18 +201,22 @@ export function oni(skinLo = P.beni, skinHi = P.vermilion, cloth = P.ochre) {
 
 // ---------- weapons / pickups / fx props ----------
 export function wave(width = 4) {
-  const b = new Builder();
-  const prof: [number, number][] = [[-1.7, 0], [-1.25, 0.35], [-0.8, 0.85], [-0.3, 1.4], [0.2, 1.72], [0.7, 1.7], [1.05, 1.45], [1.15, 1.12], [0.85, 1.26], [0.6, 1.2], [0.42, 0.95], [0.4, 0.6], [0.55, 0.3], [0.9, 0.1], [1.4, 0]];
-  b.add(extrude(prof, width), P.prussianDeep, { r: [0, -PI / 2, 0], grad: P.prussian });
-  const rnd = mulberry(3);
-  const n = Math.round(width * 2.2);
+  const b = new Builder(), rnd = mulberry(3);
+  const prof: [number, number][] = [[-2.7, 0], [-2.0, 0.28], [-1.3, 0.7], [-0.5, 1.3], [0.2, 1.72], [0.7, 1.7], [1.05, 1.45], [1.15, 1.12], [0.85, 1.26], [0.6, 1.2], [0.42, 0.95], [0.4, 0.6], [0.55, 0.3], [0.9, 0.1], [1.4, 0]];
+  const n = Math.max(3, Math.round(width * 1.25)), sw = width / n;
   for (let i = 0; i < n; i++) {
-    const x = -width / 2 + (i + 0.5) * width / n;
-    b.add(cone(0.13, 0.5, 5), P.white, { p: [x, 1.22 + rnd() * 0.1, 1.12], r: [2.3, 0, 0] });
-    b.add(sphere(1, 7, 5), P.white, { p: [x + (rnd() - 0.5) * 0.2, 1.62 + rnd() * 0.12, 0.55 + rnd() * 0.4], s: [0.26, 0.2, 0.3] });
-    if (i % 2 === 0) b.add(sphere(1, 6, 5), P.white, { p: [x, 0.08, 1.35 + rnd() * 0.3], s: [0.3, 0.14, 0.3] });
+    const u = (i + 0.5) / n * 2 - 1, x = u * width / 2;
+    const h = (0.55 + 0.45 * Math.cos(u * 1.4)) * (0.94 + rnd() * 0.12), fwd = (1 - u * u) * 0.9 + (rnd() - 0.5) * 0.2;
+    b.add(extrude(prof, sw * 1.02), P.prussianDeep, { p: [x, 0, fwd], r: [0, -PI / 2, 0], s: [1, h, 1], grad: P.prussianLight });
+    // pale streaks running down the back, as Hokusai draws them
+    b.add(box(0.07, 0.05, 1.5), P.prussianPale, { p: [x + (rnd() - 0.5) * sw * 0.5, 0.86 * h, -0.85 + fwd], r: [-0.72 * h, 0, 0] });
+    // foam: a fat white ridge along the lip, claws hooking under, spray thrown ahead
+    b.add(sphere(1, 8, 6), P.white, { p: [x, 1.74 * h, 0.35 + fwd], s: [sw * 0.6, 0.26, 0.5] });
+    b.add(sphere(1, 8, 6), P.white, { p: [x + (rnd() - 0.5) * 0.2, 1.5 * h, 0.98 + fwd], s: [sw * 0.56, 0.3, 0.36] });
+    b.add(cone(sw * 0.32, 0.6, 5), P.white, { p: [x + (rnd() - 0.5) * 0.25, 1.12 * h, 1.14 + fwd], r: [2.5 + rnd() * 0.4, 0, (rnd() - 0.5) * 0.5] });
+    if (rnd() > 0.3) b.add(sphere(0.14 + rnd() * 0.12, 6, 5), P.white, { p: [x + (rnd() - 0.5) * 0.5, 0.9 * h + rnd() * 0.9, 1.8 + rnd() * 0.9 + fwd] });
+    b.add(sphere(1, 7, 5), P.white, { p: [x, 0.07, 1.5 + fwd + rnd() * 0.2], s: [sw * 0.58, 0.13, 0.34] });
   }
-  for (let k = 0; k < 3; k++) b.add(box(width * 0.96, 0.05, 0.05), P.prussianLight, { p: [0, 0.45 + k * 0.4, -1.12 + k * 0.42 + 0.02], r: [0.2, 0, 0] });
   return b.build();
 }
 export function coin() {
@@ -293,8 +297,8 @@ export function torii() {
 }
 export function fuji() {
   const b = new Builder();
-  b.add(lathe([[0.06, 1], [0.1, 0.97], [0.22, 0.76], [0.45, 0.44], [0.8, 0.14], [1.25, 0]], 28), P.prussianPale, { grad: P.prussianDeep });
-  b.add(lathe([[0.0, 1.005], [0.065, 1.005], [0.105, 0.975], [0.19, 0.83]], 28), P.white);
+  b.add(lathe([[1.25, 0], [0.8, 0.14], [0.45, 0.44], [0.22, 0.76], [0.1, 0.97], [0.06, 1]], 28), P.prussianPale, { grad: P.prussian });
+  b.add(lathe([[0.19, 0.83], [0.105, 0.975], [0.065, 1.005], [0.0, 1.005]], 28), P.white);
   for (let i = 0; i < 14; i++) { const a = i / 14 * PI * 2; const l = 0.1 + (i * 7 % 5) * 0.035; b.add(cone(0.045, l * 2, 4), P.white, { p: [Math.sin(a) * 0.235, 0.775 - l * 0.4, Math.cos(a) * 0.235], r: [PI - 0.42, a, 0], ro: 'YXZ' }); }
   return b.build();
 }

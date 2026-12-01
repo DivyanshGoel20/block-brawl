@@ -85,14 +85,14 @@ export class Env {
 
     // far scenery (seen from the title camera)
     const sun = new THREE.Mesh(new THREE.CircleGeometry(95, 48), new THREE.MeshBasicMaterial({ color: P.beni }));
-    sun.position.set(-150, 150, -900); this.group.add(sun);
-    const fj = inkMesh(M.fuji(), { line: 0.6 }); fj.scale.set(260, 250, 260); fj.position.set(170, -2, -820); this.group.add(fj);
+    sun.position.set(-40, 96, -900); this.group.add(sun);
+    const fj = inkMesh(M.fuji(), { line: 0.6 }); fj.scale.set(230, 250, 230); fj.position.set(235, -2, -860); this.group.add(fj);
     const r = mulberry(11);
-    for (let i = 0; i < 16; i++) {
-      const mb = inkMesh(M.mistBand(8 + r() * 12), { line: 0.5 });
+    for (let i = 0; i < 11; i++) {
+      const mb = inkMesh(M.mistBand(3 + r() * 5), { line: 0.5 });
       const a = -Math.PI / 2 + (r() - 0.5) * 2.6, d = 300 + r() * 420;
       mb.position.set(Math.cos(a) * d, 12 + r() * 110, Math.sin(a) * d);
-      const sc = 9 + r() * 14; mb.scale.set(sc, sc * 0.9, sc); mb.rotation.y = -a - Math.PI / 2;
+      const sc = 12 + r() * 12; mb.scale.set(sc, sc * 0.55, sc); mb.rotation.y = -a - Math.PI / 2;
       mb.userData.ph = r() * 6; mb.userData.x = mb.position.x;
       this.mist.push(mb); this.group.add(mb);
     }
@@ -174,7 +174,7 @@ export class Env {
     const c = this.pageCanvas, x = c.getContext('2d')!, S = c.width, r = mulberry(info.number || 1);
     x.fillStyle = css(P.paper); x.fillRect(0, 0, S, S);
     for (let i = 0; i < 240; i++) {
-      x.fillStyle = r() > 0.5 ? 'rgba(201,183,141,0.10)' : 'rgba(255,250,235,0.14)';
+      x.fillStyle = r() > 0.5 ? 'rgba(201,183,141,0.05)' : 'rgba(255,250,235,0.08)';
       x.beginPath(); x.ellipse(r() * S, r() * S, 30 + r() * 170, 20 + r() * 120, r() * 3, 0, 7); x.fill();
     }
     const cx = S / 2, u = S / (PAGE_HALF * 2);

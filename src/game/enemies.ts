@@ -60,7 +60,7 @@ export class Horde {
     e.sc = e.boss ? (type === 'account' ? 1.3 : 1 + Math.min(0.35, 0.1 * Math.log10(1 + v))) : (o.mini ? 0.55 : Math.min(1.9, 1 + 0.17 * Math.log10(1 + v * 10)));
     e.mini = !!o.mini;
     e.maxHp = e.hp = def.hp * vf * g.diff * (o.hpMul ?? 1) * (o.mini ? 0.3 : 1);
-    e.r = def.r * e.sc; e.dmg = def.dmg * (0.8 + 0.2 * g.diff) * (o.mini ? 0.6 : 1) * (e.elite ? 1.25 : 1);
+    e.r = def.r * e.sc; e.dmg = def.dmg * (0.55 + 0.2 * g.diff) * (o.mini ? 0.6 : 1) * (e.elite ? 1.25 : 1);
     e.xp = Math.round(def.xp * (e.elite ? 3 : 1) * (o.mini ? 0.4 : 1)) || 1;
     const lim = ARENA_R - 1.5 - e.r, d = Math.hypot(x, z); if (d > lim) { x *= lim / d; z *= lim / d; }
     e.x = x; e.z = z; e.face = Math.atan2(g.player.x - x, g.player.z - z); e.cd = 0.6 + Math.random() * 1.6;

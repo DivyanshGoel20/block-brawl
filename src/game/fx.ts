@@ -116,13 +116,13 @@ export class Fx {
             float d = (head - th) * uDir;
             if(d < 0.0 || d > tail || abs(th) > uArc + 0.03) discard;
             float k = d / max(tail, 0.001);
-            float inner = k * k * 0.9;
+            float inner = mix(0.42, 0.97, pow(k, 0.6));
             if(v < inner) discard;
             float vv = (v - inner) / (1.0 - inner);
             vec3 c = mix(uA, uB, vv);
             float claw = 0.74 + 0.16 * sin(th * 23.0 + uSeed) * sin(th * 9.0 + uSeed * 2.0);
             if(vv > claw) c = vec3(0.97, 0.95, 0.89);
-            if(vv < 0.1 || v > 0.965 || d < 0.035) c = vec3(0.11, 0.10, 0.12);
+            if(vv < 0.12 || v > 0.965 || d < 0.03) c = vec3(0.11, 0.10, 0.12);
             gl_FragColor = vec4(c, 1.0);
           }`,
       }));

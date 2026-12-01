@@ -96,7 +96,7 @@ export class Game {
     this.env.paintPage({ chain: w.chain, number: w.number, hashes: w.txs.map(t => t.hash), title: this.mode.type === 'wallet' ? w.title : undefined });
     this.fx.clearStains(); this.zones.length = 0;
     this.queue = w.txs.slice(); this.waveTotal = w.txs.length;
-    const n = w.txs.length, D = Math.max(2.5, Math.min(34, n * 0.15));
+    const n = w.txs.length, D = Math.max(3, Math.min(48, n * 0.22));
     this.spawnEvery = 0.7; this.spawnBatch = Math.max(1, Math.ceil(n / (D / 0.7))); this.spawnT = 0.35;
     this.bossTx = null; this.bossAt = -1;
     if (!w.final && n >= 5 && (n >= 50 || this.waveIdx % 5 === 0)) {
@@ -114,7 +114,7 @@ export class Game {
   private typeFor(tx: Tx): EType { return this.block?.final ? 'account' : tx === this.bossTx ? 'oni' : tx.kind; }
   private spawnTick(dt: number) {
     if (!this.queue.length) return;
-    this.spawnT -= dt; if (this.spawnT > 0 || this.horde.aliveCount > 95) return;
+    this.spawnT -= dt; if (this.spawnT > 0 || this.horde.aliveCount > 60 + Math.min(40, this.level * 3)) return;
     this.spawnT = this.spawnEvery;
     const pl = this.player, base = Math.random() * 6.283;
     for (let i = 0; i < this.spawnBatch && this.queue.length; i++) {

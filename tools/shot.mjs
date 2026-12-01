@@ -14,7 +14,7 @@ page.on('pageerror', (e) => logs.push(`[pageerror] ${e.message}`));
 await page.goto(`http://127.0.0.1:${port}/?${query}`, { waitUntil: 'load' });
 try { await page.waitForFunction(() => window.__ready === true, null, { timeout: 120000 }); } catch { logs.push('[shot] timed out waiting for __ready'); }
 await page.waitForTimeout(Number(process.env.SETTLE || 600));
-for (const step of (process.env.ACTIONS || '').split(';').filter(Boolean)) {
+for (const step of (process.env.ACTIONS || '').split(';;').filter(Boolean)) {
   const i = step.indexOf(':'); const cmd = step.slice(0, i), arg = step.slice(i + 1);
   try {
     if (cmd === 'wait') await page.waitForTimeout(Number(arg));
