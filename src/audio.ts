@@ -1,5 +1,5 @@
 // All sound is synthesised: taiko, shamisen-ish plucks, ink and steel. No audio files.
-type Name = 'slash' | 'slash3' | 'hit' | 'kill' | 'coin' | 'stamp' | 'taiko' | 'dash' | 'wave' | 'thunder' | 'fire' | 'fizz' | 'hurt' | 'level' | 'pick' | 'ult' | 'ui' | 'gong' | 'heal' | 'shuriken';
+type Name = 'slash' | 'slash3' | 'hit' | 'kill' | 'coin' | 'stamp' | 'taiko' | 'dash' | 'wave' | 'thunder' | 'fire' | 'fizz' | 'hurt' | 'level' | 'pick' | 'ult' | 'ui' | 'gong' | 'heal' | 'shuriken' | 'block' | 'parry' | 'arrow' | 'curse' | 'blink' | 'whoosh' | 'spawn';
 const SCALE = [0, 1, 5, 7, 8, 12, 13, 17, 19, 20]; // in-sen: the koto scale
 export class Audio {
   ctx: AudioContext | null = null; master!: GainNode; musicGain!: GainNode; noise!: AudioBuffer; muted = false; last: Record<string, number> = {};
@@ -58,6 +58,13 @@ export class Audio {
       case 'ui': this.rim(t, 0.22 * v); break;
       case 'heal': this.pluck(440, t, 0.2 * v, m); this.pluck(659.3, t + 0.08, 0.2 * v, m); break;
       case 'shuriken': this.nz(t, 0.004, 0.12 * v, 0.07, 'bandpass', 7000, 4000, 2, m); break;
+      case 'block': this.nz(t, 0.001, 0.5 * v, 0.07, 'bandpass', 1900, 1300, 3, m); this.tone('square', 310, 240, t, 0.001, 0.16 * v, 0.09, m); break;
+      case 'parry': this.tone('sine', 2093, 2093, t, 0.001, 0.3 * v, 0.5, m); this.tone('sine', 3136, 3120, t, 0.001, 0.2 * v, 0.6, m); this.nz(t, 0.001, 0.5 * v, 0.05, 'highpass', 4000, 3000, 1, m); break;
+      case 'arrow': this.tone('triangle', 420, 160, t, 0.002, 0.22 * v, 0.12, m); this.nz(t, 0.005, 0.2 * v, 0.14, 'highpass', 3000, 6000, 0.6, m); break;
+      case 'curse': this.tone('sawtooth', 110, 70, t, 0.25, 0.14 * v, 0.8, m); this.nz(t, 0.3, 0.16 * v, 0.7, 'bandpass', 500, 1600, 3, m); break;
+      case 'blink': this.nz(t, 0.01, 0.3 * v, 0.2, 'bandpass', 3200, 500, 2, m); this.tone('sine', 900, 200, t, 0.005, 0.14 * v, 0.2, m); break;
+      case 'whoosh': this.nz(t, 0.08, 0.2 * v, 0.2, 'bandpass', 600, 1700, 1.2, m); break;
+      case 'spawn': this.nz(t, 0.05, 0.25 * v, 0.5, 'lowpass', 220, 700, 1, m); this.tone('sine', 90, 180, t, 0.05, 0.16 * v, 0.4, m); break;
       case 'ult': this.nz(t, 0.4, 0.5 * v, 0.5, 'bandpass', 300, 7000, 2, m); this.drum(t + 0.85, 1.0 * v, 55); this.tone('sine', 1760, 1760, t + 0.85, 0.002, 0.2 * v, 1.2, m); break;
       case 'gong': this.tone('sine', 98, 96, t, 0.004, 0.5 * v, 2.6, m); this.tone('sine', 247, 245, t, 0.004, 0.2 * v, 2.0, m); this.tone('sine', 311, 309.5, t, 0.004, 0.14 * v, 1.6, m); this.nz(t, 0.002, 0.3 * v, 0.3, 'bandpass', 900, 500, 1, m); break;
     }

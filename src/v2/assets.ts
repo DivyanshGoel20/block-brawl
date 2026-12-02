@@ -70,7 +70,7 @@ export class Actor {
   flash(v = 1) { this.flashV = v; }
   update(dt: number) {
     this.mixer.update(dt);
-    if (this.flashV > 0) { this.flashV = Math.max(0, this.flashV - dt * 6); this.mat.emissive.copy(this.tint).addScalar(this.flashV * 0.9); if (this.flashV === 0) this.mat.emissive.copy(this.tint); }
+    if (this.flashV > 0) { this.flashV = Math.max(0, this.flashV - dt * 6); this.mat.emissive.copy(this.tint).addScalar(this.flashV * 0.55); if (this.flashV === 0) this.mat.emissive.copy(this.tint); }
   }
   dispose() { this.mixer.stopAllAction(); this.root.removeFromParent(); this.mat.dispose(); }
 }

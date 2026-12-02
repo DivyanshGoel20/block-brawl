@@ -34,7 +34,7 @@ export class World {
     this.buildArena();
     // glowing ledger ring on the floor, repainted for every block
     this.emblemCanvas.width = this.emblemCanvas.height = 1024; this.emblemTex = new THREE.CanvasTexture(this.emblemCanvas); this.emblemTex.colorSpace = THREE.SRGBColorSpace;
-    this.emblem = new THREE.Mesh(new THREE.PlaneGeometry(26, 26).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: this.emblemTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, opacity: 0.85 }));
+    this.emblem = new THREE.Mesh(new THREE.PlaneGeometry(20, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: this.emblemTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, opacity: 0.85 }));
     this.emblem.position.y = 0.07; this.scene.add(this.emblem);
     // the Block: a carved cube that falls from the sky and bursts into the wave
     this.cubeCanvas.width = this.cubeCanvas.height = 512; this.cubeTex = new THREE.CanvasTexture(this.cubeCanvas); this.cubeTex.colorSpace = THREE.SRGBColorSpace;
@@ -106,7 +106,7 @@ export class World {
   update(dt: number, rd: number, time: number) {
     for (let i = 0; i < this.flames.length; i++) { const f = this.flames[i], s = 1 + Math.sin(time * 13 + i * 2.1) * 0.18 + Math.sin(time * 31 + i) * 0.1; f.scale.set(s, s * (1 + Math.sin(time * 17 + i) * 0.15), s); }
     for (let i = 0; i < this.torches.length; i++) this.torches[i].intensity = 60 + Math.sin(time * 11 + i * 3) * 9 + Math.sin(time * 27 + i) * 5;
-    (this.emblem.material as THREE.MeshBasicMaterial).opacity = 0.7 + Math.sin(time * 1.6) * 0.12; this.emblem.rotation.y = time * 0.03;
+    (this.emblem.material as THREE.MeshBasicMaterial).opacity = 0.42 + Math.sin(time * 1.6) * 0.08; this.emblem.rotation.y = time * 0.03;
     if (this.cubeT >= 0) {
       this.cubeT += rd; const t = this.cubeT, fall = 0.55;
       if (t < fall) { const k = t / fall; this.cube.position.set(0, 2.6 + 60 * (1 - k * k), 0); this.cube.rotation.y = 0.6 + k * 1.2; }
