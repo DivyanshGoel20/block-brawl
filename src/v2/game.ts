@@ -46,7 +46,7 @@ export class Game {
   resetRun() {
     for (const e of this.enemies) e.remove(); this.enemies.length = 0; for (const a of this.arrows) a.o.visible = false; this.arrows.length = 0; this.zones.length = 0; for (const p of this.pickups) p.o.removeFromParent(); this.pickups.length = 0;
     this.player.reset(); this.meleeTok = this.rangedTok = 0; this.stats = { kills: 0, eth: 0, blocks: 0, dealt: 0, t: 0, parries: 0, byKind: {} };
-    this.levels = {}; this.level = 1; this.xp = 0; this.xpNeed = 10; this.pending = 0; this.diff = 1; this.waveIdx = 0; this.queue = []; this.block = null; this.next = null; this.boss = null; this.ready = false; this.clearT = -1; this.ultT = 0; this.world.yaw = 0; this.world.pitch = 0.3;
+    this.levels = {}; this.level = 1; this.xp = 0; this.xpNeed = 10; this.pending = 0; this.diff = 1; this.waveIdx = 0; this.queue = []; this.block = null; this.next = null; this.boss = null; this.ready = false; this.clearT = -1; this.ultT = 0; this.world.yaw = 0; this.world.pitch = 0.36;
   }
   /** big blocks field their heaviest transactions plus an even sample of the rest, so the mix of types stays true to the block */
   private pick(txs: Tx[], n: number): Tx[] {
@@ -229,8 +229,11 @@ export class Game {
     const p = this.player, w = this.world, cam = w.camera;
     if (this.state === 'menu' || this.state === 'loading') { const t = performance.now() / 1000; w.yaw = Math.sin(t * 0.13) * 0.5 + 2.6; w.pitch = 0.1; w.dist = 7.5; w.cam(p.x - 2.2, 1.9, p.z, rd, true); p.actor.root.position.set(p.x, 0, p.z); p.actor.root.rotation.y = p.face; }
     else { w.dist += ((this.boss ? 11 : 8.6) - w.dist) * Math.min(1, rd * 2); w.cam(p.x, 1.9, p.z, rd); }
-    // floating name + health over each enemy
+    // floating name + health over each enemy; anything standing between the camera and the knight turns see-through
+    cam.updateMatrixWorld();
     for (const e of this.enemies) {
+      const cd = Math.hypot(e.x - cam.position.x, e.z - cam.position.z), op = e.kind === 'ghost' ? 0.7 : e.dead ? 1 : Math.max(0.18, Math.min(1, (cd - 2.2) / 3.2));
+      if (e.actor.mat.opacity !== op) e.actor.mat.opacity = op;
       if (!e.el) continue; this.proj.set(e.x, 2.9 * e.sc + e.y + 0.3, e.z).project(cam); const d = Math.hypot(e.x - cam.position.x, e.z - cam.position.z);
       if (this.proj.z > 1 || d > 38 || e.st === 'gone' || e.st === 'spawn') { e.el.style.display = 'none'; continue; }
       e.el.style.display = ''; e.el.style.transform = `translate(-50%,-100%) translate(${((this.proj.x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - this.proj.y) / 2 * innerHeight).toFixed(1)}px) scale(${Math.max(0.65, Math.min(1.15, 11 / d)).toFixed(2)})`;
